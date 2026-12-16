@@ -11,6 +11,8 @@
 #   uio[4]      F (high in counter state 8 = dump cycle)
 #
 # One packet = 9 clocks: 8 data bits (counter 0..7) + 1 dump cycle (counter 8, D ignored).
+# Y changes on the same clock edge on which F rises (as in the Cadence simulation),
+# so the new byte is already on Y while F = 1.
 
 import random
 
@@ -54,8 +56,9 @@ def drive(dut, bit, noise):
 async def send_packet(dut, value, prev, noise=False):
     """Send one 9-clock packet. Must be called right after a falling edge, counter = 0.
 
-    Checks every clock: counter, F, and that Y still holds `prev`.
-    In the dump cycle D gets a random value, which must not reach Y.
+    Checks every clock: counter, F, and that Y still holds `prev` until F rises.
+    While F = 1 the new byte must already be on Y.
+    In the dump cycle D gets a random value, which must not reach Y (now or in the next packet).
     Returns at the falling edge after the dump edge (counter back to 0).
     """
     for i in range(8):
@@ -69,7 +72,9 @@ async def send_packet(dut, value, prev, noise=False):
     # dump cycle
     assert cnt_of(dut) == 8, f"dump: cnt={cnt_of(dut)}, expected 8"
     assert f_of(dut) == 1, "dump: F must be 1"
-    assert int(dut.uo_out.value) == prev, "dump: Y must still hold the previous byte"
+    assert int(dut.uo_out.value) == value, (
+        f"F=1: Y=0x{int(dut.uo_out.value):02X}, expected new byte 0x{value:02X}"
+    )
     drive(dut, random.getrandbits(1), noise)  # D is ignored in the dump cycle
     await tick(dut)
     assert cnt_of(dut) == 0, f"after dump: cnt={cnt_of(dut)}, expected 0"
