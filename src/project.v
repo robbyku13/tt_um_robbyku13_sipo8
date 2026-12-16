@@ -18,7 +18,7 @@ module tt_um_robbyku13_sipo8 (
 
   wire [7:0] q;
   wire [7:0] y;
-  wire [2:0] cnt;
+  wire [3:0] cnt;
   wire       f;
 
   sipo8 u_sipo8 (
@@ -34,9 +34,9 @@ module tt_um_robbyku13_sipo8 (
   // uo_out[7:0] = Y7..Y0 (held parallel byte)
   assign uo_out  = y;
 
-  // uio[2:0] = counter, uio[3] = F, uio[7:4] unused
-  assign uio_out = {4'b0000, f, cnt};
-  assign uio_oe  = 8'b0000_1111;
+  // uio[3:0] = counter D3..D0, uio[4] = F, uio[7:5] unused
+  assign uio_out = {3'b000, f, cnt};
+  assign uio_oe  = 8'b0001_1111;
 
   // List all unused inputs to prevent warnings
   wire _unused = &{ena, ui_in[7:1], uio_in, q, 1'b0};

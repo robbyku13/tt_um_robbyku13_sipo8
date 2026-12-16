@@ -3,7 +3,7 @@ project:
   title:        "8-bit Serial-to-Parallel Converter (SIPO)"      # Project title
   author:       "Robby Kurniawan Harahap"      # Your name
   discord:      ""      # Your discord username, for communication and automatically assigning you a Tapeout role (optional)
-  description:  "Shifts serial data in LSB first and holds each complete byte on the outputs"      # One line description of what your project does
+  description:  "Dump accumulator: shifts serial data in LSB first and outputs each complete byte every 9 clocks"      # One line description of what your project does
   language:     "Verilog" # other examples include SystemVerilog, Amaranth, VHDL, etc
   clock_hz:     1000000       # Clock frequency in Hz (or 0 if not applicable)
 
@@ -44,11 +44,11 @@ pinout:
   uo[7]: "Y7"
 
   # Bidirectional pins
-  uio[0]: "CNT0"
-  uio[1]: "CNT1"
-  uio[2]: "CNT2"
-  uio[3]: "F (byte complete)"
-  uio[4]: ""
+  uio[0]: "D0 (counter bit 0)"
+  uio[1]: "D1 (counter bit 1)"
+  uio[2]: "D2 (counter bit 2)"
+  uio[3]: "D3 (counter bit 3)"
+  uio[4]: "F (packet complete flag)"
   uio[5]: ""
   uio[6]: ""
   uio[7]: ""
